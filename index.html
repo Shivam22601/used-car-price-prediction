@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>CarPulse | AI Used Car Price Predictor (India)</title>
+
+  <!-- Google Fonts + modern fallback -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet" />
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(145deg, #f4f7fc 0%, #eef2f5 100%);
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, sans-serif;
+      color: #1a2c3e;
+      line-height: 1.4;
+      scroll-behavior: smooth;
+    }
+
+    /* main container */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1.5rem 2rem 3rem;
+    }
+
+    /* header premium */
+    .header {
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.02);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .logo {
+      background: linear-gradient(135deg, #1E3C5C, #2B5F8A);
+      width: 52px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 32px;
+      font-size: 2rem;
+      box-shadow: 0 10px 15px -5px rgba(0, 32, 64, 0.2);
+    }
+
+    .header h1 {
+      font-size: 1.7rem;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      background: linear-gradient(120deg, #1E3C5C, #2A6F8F);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .header p {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #5b6e82;
+      margin-top: 0.1rem;
+    }
+
+    /* result cards */
+    .result-card {
+      background: white;
+      border-radius: 32px;
+      padding: 1.8rem 2rem;
+      margin-bottom: 2rem;
+      text-align: center;
+      box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.08);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      border-left: 6px solid;
+    }
+
+    .result-card.success {
+      border-left-color: #0F7B6E;
+      background: linear-gradient(135deg, #ffffff, #f9fffe);
+    }
+    .result-card.success h2 {
+      color: #0F7B6E;
+    }
+    .result-card.error {
+      border-left-color: #E55C3C;
+      background: #fff8f6;
+      color: #bc4a2e;
+      font-weight: 500;
+    }
+    .result-card p {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-weight: 600;
+      color: #5f7f9a;
+    }
+    .result-card h2 {
+      font-size: 3.2rem;
+      font-weight: 800;
+      margin: 0.5rem 0 0.2rem;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+    .result-card h2 span {
+      font-size: 1.2rem;
+      font-weight: 500;
+      color: #587b9c;
+    }
+    .result-card small {
+      display: block;
+      margin-top: 0.6rem;
+      font-size: 0.85rem;
+      color: #43766C;
+      background: #e2f0ec;
+      display: inline-block;
+      padding: 0.2rem 1rem;
+      border-radius: 40px;
+    }
+
+    /* main card form */
+    .card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(2px);
+      border-radius: 40px;
+      padding: 2rem 2rem 2.2rem;
+      box-shadow: 0 25px 45px -18px rgba(0, 0, 0, 0.2);
+      transition: all 0.2s;
+      border: 1px solid rgba(255,255,255,0.5);
+    }
+
+    .card h2 {
+      font-size: 1.7rem;
+      font-weight: 600;
+      margin-bottom: 1.8rem;
+      letter-spacing: -0.2px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #1E3A5F;
+    }
+    .card h2:before {
+      content: "⚡";
+      font-size: 1.8rem;
+    }
+
+    /* dynamic grid system */
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 1.8rem;
+    }
+
+    .field-group {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .input-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .input-field label {
+      font-weight: 600;
+      font-size: 0.85rem;
+      letter-spacing: 0.3px;
+      color: #2c4c6e;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .input-field label i {
+      font-style: normal;
+      font-weight: 400;
+      font-size: 0.9rem;
+    }
+
+    input, select {
+      background: #ffffff;
+      border: 1.5px solid #e2e9f2;
+      border-radius: 20px;
+      padding: 12px 18px;
+      font-size: 0.95rem;
+      font-family: 'Inter', monospace;
+      transition: all 0.2s;
+      outline: none;
+      color: #102b3f;
+      font-weight: 500;
+    }
+
+    input:focus, select:focus {
+      border-color: #2A7F6E;
+      box-shadow: 0 0 0 3px rgba(42, 127, 110, 0.15);
+    }
+
+    input:hover, select:hover {
+      border-color: #9bb7cf;
+    }
+
+    .helper-text {
+      font-size: 0.7rem;
+      color: #6a8aaa;
+      margin-top: 0.2rem;
+    }
+
+    .btn {
+      background: linear-gradient(105deg, #1E5A6D, #0F3E4F);
+      border: none;
+      width: 100%;
+      padding: 1rem;
+      font-size: 1.1rem;
+      font-weight: 700;
+      border-radius: 48px;
+      color: white;
+      margin-top: 1.6rem;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      letter-spacing: 0.5px;
+      box-shadow: 0 8px 20px rgba(21, 75, 85, 0.2);
+    }
+
+    .btn:hover {
+      background: linear-gradient(105deg, #236f85, #114c60);
+      transform: translateY(-2px);
+      box-shadow: 0 15px 25px -8px rgba(18, 83, 78, 0.4);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .tip-box {
+      background: #ecf7f3;
+      border-radius: 28px;
+      padding: 1rem 1.5rem;
+      margin-top: 2rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      text-align: center;
+      color: #1f6e5c;
+      border: 1px solid #cde6e0;
+      backdrop-filter: blur(4px);
+    }
+
+    footer {
+      margin-top: 3rem;
+      text-align: center;
+      font-size: 0.75rem;
+      color: #6b8cac;
+      border-top: 1px solid #e2edf5;
+      padding-top: 2rem;
+    }
+
+    /* loader and disabled state */
+    .btn.loading {
+      opacity: 0.8;
+      cursor: wait;
+      transform: scale(0.98);
+    }
+
+    /* responsive adjustments */
+    @media (max-width: 720px) {
+      .container {
+        padding: 1rem 1.2rem 2rem;
+      }
+      .card {
+        padding: 1.5rem;
+      }
+      .result-card h2 {
+        font-size: 2.4rem;
+      }
+      .header h1 {
+        font-size: 1.3rem;
+      }
+    }
+
+    /* custom tooltip style for accident */
+    .badge-hint {
+      display: inline-block;
+      background: #f0f3f8;
+      border-radius: 40px;
+      padding: 2px 10px;
+      font-size: 0.7rem;
+      font-weight: 500;
+      margin-left: 8px;
+      color: #2a5f6b;
+    }
+
+    hr {
+      margin: 0.5rem 0;
+      border: 0;
+      height: 1px;
+      background: linear-gradient(to right, #e2e8f0, transparent);
+    }
+  </style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">🚗💨</div>
+    <div>
+      <h1>CarPulse · Price Predictor</h1>
+      
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  
+  <!-- RESULT BLOCK (Jinja2 dynamic) -->
+  {% if result %}
+    {% if result.success %}
+      <div class="result-card success">
+        <p>📊 MARKET ESTIMATE</p>
+        <h2>₹{{ result.final_price }} <span>Lakhs</span></h2>
+        <small>{{ result.accident_note }}</small>
+        <div style="margin-top: 12px; font-size: 0.75rem;">*Resale value based on live market factors</div>
+      </div>
+    {% else %}
+      <div class="result-card error">
+        ⚠️ {{ result.error }}
+      </div>
+    {% endif %}
+  {% endif %}
+
+  <!-- MAIN PREDICTION FORM -->
+  <div class="card">
+    <h2>Vehicle specification</h2>
+    <form action="/predict" method="POST" id="predictForm">
+      <div class="form-grid">
+        
+        <!-- Row 1: Year, Showroom Price, Kms, Owner -->
+        <div class="field-group">
+          <div class="input-field">
+            <label>📅 Manufacturing Year</label>
+            <input type="number" name="year" required placeholder="e.g. 2019" min="1995" max="2026" step="1">
+            <div class="helper-text">2000–2025 preferred range</div>
+          </div>
+          <div class="input-field">
+            <label>💰 Showroom Price (₹ Lakhs)</label>
+            <input type="number" step="0.01" name="present_price" required placeholder="e.g. 9.85 Lakhs">
+            <div class="helper-text">Ex-showroom price (new) in lakhs</div>
+          </div>
+          <div class="input-field">
+            <label>🛞 Kilometres Driven</label>
+            <input type="number" name="kms_driven" required placeholder="e.g. 42000">
+            <div class="helper-text">Total odometer reading (km)</div>
+          </div>
+          <div class="input-field">
+            <label>👥 Ownership History</label>
+            <select name="owner">
+              <option value="0">First Owner</option>
+              <option value="1">Second Owner</option>
+              <option value="2">Third Owner</option>
+              <option value="3">3+ Owners</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Row 2: Fuel, Transmission, Seller Type -->
+        <div class="field-group">
+          <div class="input-field">
+            <label>⛽ Fuel Type</label>
+            <select name="fuel_type">
+              <option>Petrol</option>
+              <option>Diesel</option>
+              <option>CNG</option>
+            </select>
+          </div>
+          <div class="input-field">
+            <label>⚙️ Transmission</label>
+            <select name="transmission">
+              <option>Manual</option>
+              <option>Automatic</option>
+            </select>
+          </div>
+          <div class="input-field">
+            <label>🏢 Seller Type</label>
+            <select name="seller_type">
+              <option>Dealer</option>
+              <option>Individual</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Row 3: Insurance Validity, Service History, Accident Severity -->
+        <div class="field-group">
+          <div class="input-field">
+            <label>🛡️ Insurance Validity</label>
+            <select name="insurance_valid">
+              <option value="1">✅ Valid Insurance</option>
+              <option value="0">❌ Not Insured / Expired</option>
+            </select>
+          </div>
+          <div class="input-field">
+            <label>📋 Service History</label>
+            <select name="service_history">
+              <option value="1">📁 Full Service Records</option>
+              <option value="0">⚠️ Not Available</option>
+            </select>
+          </div>
+          <div class="input-field">
+            <label>🚨 Accident History</label>
+            <select name="accident_type">
+              <option value="None">✨ Accident-free</option>
+              <option value="Minor">🛠️ Minor damage / repaired</option>
+              <option value="Major">💥 Major structural damage</option>
+            </select>
+            <div class="helper-text">Minor: -10% | Major: -30% market adjustment</div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn" id="submitBtn">
+          <span>🔮 Predict Market Price</span>
+          <span>→</span>
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div class="tip-box">
+    💡 <strong>Smart deduction logic</strong> &nbsp;|&nbsp; 
+    Minor accident → -10% estimated value &nbsp;&nbsp;•&nbsp;&nbsp;
+    Major accident → -30% impact &nbsp;&nbsp;•&nbsp;&nbsp;
+    Service history & insurance boost residual value.
+  </div>
+  
+  <footer>
+    <p>🇮🇳 India-market trained model · Factors: age, km, ownership, accident severity, fuel & transmission.<br>
+    Estimates are AI-powered and for guidance only. Real market variations may apply.</p>
+  </footer>
+</main>
+
+<!-- subtle client-side enhancements: loading state + smart numeric validation -->
+<script>
+  (function() {
+    const form = document.getElementById('predictForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const yearInput = document.querySelector('input[name="year"]');
+    const priceInput = document.querySelector('input[name="present_price"]');
+    const kmsInput = document.querySelector('input[name="kms_driven"]');
+
+    // Helper: show temporary inline warning without breaking UX (clean validation)
+    function showFieldError(input, message) {
+      // Remove existing error message for this input
+      let existingError = input.parentNode.querySelector('.custom-field-error');
+      if (existingError) existingError.remove();
+      
+      const errorSpan = document.createElement('div');
+      errorSpan.className = 'custom-field-error';
+      errorSpan.style.fontSize = '0.7rem';
+      errorSpan.style.color = '#D45C3A';
+      errorSpan.style.marginTop = '0.3rem';
+      errorSpan.style.fontWeight = '500';
+      errorSpan.innerText = message;
+      input.parentNode.appendChild(errorSpan);
+      
+      input.style.borderColor = '#E55C3C';
+      setTimeout(() => {
+        if (input.parentNode.contains(errorSpan)) errorSpan.remove();
+        input.style.borderColor = '#e2e9f2';
+      }, 2800);
+    }
+
+    // Clean existing errors before re-validation
+    function clearFieldErrors() {
+      document.querySelectorAll('.custom-field-error').forEach(err => err.remove());
+      [yearInput, priceInput, kmsInput].forEach(inp => {
+        if (inp) inp.style.borderColor = '#e2e9f2';
+      });
+    }
+
+    // Form submit handler: validation + loading animation
+    form.addEventListener('submit', function(e) {
+      // Remove any prior dynamic errors
+      clearFieldErrors();
+      
+      let isValid = true;
+      const currentYear = new Date().getFullYear();
+      const yearVal = parseInt(yearInput.value);
+      const priceVal = parseFloat(priceInput.value);
+      const kmsVal = parseInt(kmsInput.value);
+      
+      // Year validation
+      if (isNaN(yearVal) || yearVal < 1990 || yearVal > currentYear + 1) {
+        showFieldError(yearInput, `📅 Enter valid year (1990-${currentYear+1})`);
+        isValid = false;
+      }
+      // Showroom price validation (positive)
+      if (isNaN(priceVal) || priceVal <= 0) {
+        showFieldError(priceInput, `💰 Showroom price must be greater than 0 lakhs`);
+        isValid = false;
+      } else if (priceVal > 300) {
+        showFieldError(priceInput, `⚠️ Price seems very high, please confirm in lakhs (1 Lakh = 1,00,000 INR)`);
+        isValid = false;
+      }
+      // Kms validation
+      if (isNaN(kmsVal) || kmsVal < 0) {
+        showFieldError(kmsInput, `🛞 Kilometres driven must be a positive number`);
+        isValid = false;
+      } else if (kmsVal > 500000) {
+        showFieldError(kmsInput, `⚠️ Kilometres driven seems unrealistic (>5,00,000 km)`);
+        isValid = false;
+      }
+      
+      if (!isValid) {
+        e.preventDefault();
+        return false;
+      }
+      
+      // Show loading state on button to indicate processing (professional UX)
+      if (submitBtn) {
+        submitBtn.classList.add('loading');
+        const originalHTML = submitBtn.innerHTML;
+        submitBtn.innerHTML = `<span>⟳ Predicting...</span>`;
+        submitBtn.disabled = true;
+        // In case of form submission failure (network/timeout) we could restore, but page reloads on success
+        // If there's any client-side error, we prevent default and restore button
+        // To avoid stuck button in case of error redirection? we re-enable after 5 sec as fallback
+        setTimeout(() => {
+          if (submitBtn.disabled === true) {
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('loading');
+            submitBtn.innerHTML = originalHTML;
+          }
+        }, 8000);
+      }
+      // allow form to submit normally to Flask backend
+    });
+    
+    // additional quality: if any input type mismatch, show placeholder enhancement
+    const accSelect = document.querySelector('select[name="accident_type"]');
+    if (accSelect) {
+      const tipNote = document.createElement('div');
+      tipNote.className = 'badge-hint';
+      tipNote.style.marginLeft = '8px';
+      tipNote.style.display = 'inline-block';
+      // just for style consistency, but optional
+    }
+    
+    // set default placeholders with nice examples
+    if (yearInput && !yearInput.value) yearInput.placeholder = "e.g. 2018";
+    if (priceInput && !priceInput.value) priceInput.placeholder = "e.g. 12.5 (₹12.5 Lakhs)";
+    if (kmsInput && !kmsInput.value) kmsInput.placeholder = "e.g. 35000 km";
+    
+    // restore button if form fails to load due to back navigation
+    window.addEventListener('pageshow', function() {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('loading');
+        submitBtn.innerHTML = `<span>🔮 Predict Market Price</span><span>→</span>`;
+      }
+    });
+  })();
+</script>
+
+<!-- Note: Flask backend expects fields: year, present_price, kms_driven, owner, fuel_type, transmission, seller_type, insurance_valid, service_history, accident_type -->
+<!-- All names are fully preserved for seamless integration -->
+</body>
+</html>
